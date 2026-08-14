@@ -1,0 +1,108 @@
+name: TrailHealth
+
+options:
+  bundleIdPrefix: com.charleschiang
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  xcodeVersion: "16"
+  # XcodeGen also lists local packages as navigator folder references, which Xcode 26
+  # tries to open as projects — it fails and then reports the package product missing.
+  # xcodebuild is unaffected, so this only ever breaks the IDE. See the script's header.
+  postGenCommand: python3 Scripts/strip-local-package-group.py
+
+packages:
+  ComposableArchitecture:
+    url: https://github.com/pointfreeco/swift-composable-architecture
+    from: 1.15.0
+  MapLibreNative:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 6.0.0
+  GISTools:
+    url: https://github.com/Outdooractive/gis-tools
+    from: 2.0.0
+  MVTTools:
+    url: https://github.com/Outdooractive/mvt-tools
+    from: 2.1.0
+  # Local override for a transitive dependency. SPM matches packages by identity, so a
+  # local package named gis-tools-geopackage substitutes for the one mvt-tools pulls in.
+  # The only change is deleting `pkgConfig: "sqlite3"` — see Vendor/README.md.
+  GISToolsGeoPackage:
+    path: Vendor/gis-tools-geopackage
+  GISToolsGPX:
+    url: https://github.com/Outdooractive/gis-tools-gpx
+    from: 1.0.4
+  GISToolsFIT:
+    url: https://github.com/Outdooractive/gis-tools-fit
+    from: 1.0.0
+  LRUCache:
+    url: https://github.com/nicklockwood/LRUCache
+    from: 1.1.0
+
+targets:
+  TrailHealth:
+    type: application
+    platform: iOS
+    sources:
+      - TrailHealth
+    resources:
+      - TrailHealth/Resources
+    settings:
+      base:
+        SWIFT_VERSION: "5"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.charleschiang.TrailHealth
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        # MVTTools builds with .interoperabilityMode(.Cxx); anything importing it must match.
+        SWIFT_OBJC_INTEROP_MODE: objcxx
+    dependencies:
+      - package: ComposableArchitecture
+        product: ComposableArchitecture
+      - package: MapLibreNative
+        product: MapLibre
+      - package: GISTools
+        product: GISTools
+      - package: MVTTools
+        product: MVTTools
+      - package: GISToolsGPX
+        product: GISToolsGPX
+      - package: GISToolsFIT
+        product: GISToolsFIT
+      - package: LRUCache
+        product: LRUCache
+    info:
+      path: TrailHealth/Info.plist
+      properties:
+        CFBundleDisplayName: TrailHealth
+        # Lets users drop GPX/FIT files straight into the app from Files or a Mac,
+        # and open them in place rather than forcing a copy.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: "TrailHealth needs your location to track your hike."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "TrailHealth needs background location to continue tracking when the screen is off."
+        NSHealthShareUsageDescription: "TrailHealth reads your heart rate to display it in real time during hikes."
+        NSHealthUpdateUsageDescription: "TrailHealth saves your completed hiking workouts to the Health app."
+        UIBackgroundModes:
+          - location
+          - processing
+    entitlements:
+      path: TrailHealth/TrailHealth.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+
+  TrailHealthTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - TrailHealthTests
+    settings:
+      base:
+        SWIFT_VERSION: "5"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_OBJC_INTEROP_MODE: objcxx
+    dependencies:
+      - target: TrailHealth

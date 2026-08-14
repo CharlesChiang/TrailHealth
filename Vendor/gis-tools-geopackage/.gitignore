@@ -1,0 +1,12 @@
+.DS_Store
+.Ulysses-Settings.plist
+/.build
+/.build-ubuntu
+/.previous-build
+xcuserdata
+/Packages
+/.swiftpm
+*~
+\#*
+.\#*
+
