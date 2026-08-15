@@ -7,12 +7,20 @@ import DependenciesMacros
 // developers.outdooractive.com.
 //
 // The API has no single "search tours near here" call. Discovery is two-phase:
-//   1. /filter/{type}  → a list of bare IDs matching the filter
+//   1. /filter/{type}  → a list of bare IDs
 //   2. /oois/{id,id,…} → the full objects for those IDs
-// so `searchNearby` performs both and returns fully-populated Trails.
+// so `fetchRoutes` performs both and returns fully-populated Trails.
+//
+// **There is no location filtering, and there cannot be one here.** `/filter/tour` accepts
+// `lat`, `lon` and `radius` and ignores all three: calls 480 km apart return the identical
+// ~9,800 ids, as does a call with no location parameters at all. This method used to be
+// `searchNearby(center:radiusKm:)` and sent those parameters, which made both the code and
+// the UI claim a filter that was never applied. Filtering client-side would mean pulling
+// the whole catalogue down to the phone first — which is exactly the job the companion
+// service exists to do.
 @DependencyClient
 struct TrailAPIClient: Sendable {
-    var searchNearby: @Sendable (_ center: CLLocationCoordinate2D, _ radiusKm: Double) async throws -> [Trail]
+    var fetchRoutes: @Sendable (_ limit: Int) async throws -> [Trail]
     var fetchTrail: @Sendable (_ id: String) async throws -> Trail
     var categoryTree: @Sendable () async throws -> [TrailCategory]
 }
@@ -21,8 +29,8 @@ struct TrailAPIClient: Sendable {
 
 extension TrailAPIClient: DependencyKey {
     static let liveValue = TrailAPIClient(
-        searchNearby: { center, radiusKm in
-            let ids = try await OAAPI.fetchIDs(center: center, radiusKm: radiusKm, limit: 25)
+        fetchRoutes: { limit in
+            let ids = try await OAAPI.fetchIDs(limit: limit)
             guard !ids.isEmpty else { return [] }
             return try await OAAPI.fetchTours(ids: ids)
                 .map { $0.toTrail() }
@@ -40,7 +48,7 @@ extension TrailAPIClient: DependencyKey {
     )
 
     static let previewValue = TrailAPIClient(
-        searchNearby: { _, _ in
+        fetchRoutes: { _ in
             try await Task.sleep(for: .milliseconds(400))
             return Trail.mockPreviews
         },
@@ -89,17 +97,15 @@ private enum OAAPI {
 
     /// Phase 1 — the filter endpoint returns only `{"data":[{"id":"…"}]}`.
     ///
-    /// The `limit` query parameter is sent but **not honoured** by this endpoint: a
-    /// 30 km search around the Bavarian Alps comes back with ~9,800 ids regardless.
-    /// Truncating here is what keeps phase 2 to a couple of batched requests instead
-    /// of ~1,000 sequential ones.
-    static func fetchIDs(center: CLLocationCoordinate2D, radiusKm: Double, limit: Int) async throws -> [String] {
-        let data = try await get("/filter/tour", query: [
-            URLQueryItem(name: "lat", value: String(center.latitude)),
-            URLQueryItem(name: "lon", value: String(center.longitude)),
-            URLQueryItem(name: "radius", value: String(Int(radiusKm * 1000))),
-            URLQueryItem(name: "limit", value: String(limit)),
-        ])
+    /// It honours **none** of the filters it accepts. `limit` is ignored — every call comes
+    /// back with ~9,800 ids — and so are `lat`, `lon`, and `radius`, verified by comparing
+    /// responses from coordinates 480 km apart against one with no location at all: byte
+    /// for byte the same set.
+    ///
+    /// So nothing is sent but the key, and the truncation happens here. Sending parameters
+    /// the server ignores would imply a filter is being applied when none is.
+    static func fetchIDs(limit: Int) async throws -> [String] {
+        let data = try await get("/filter/tour")
         let decoded = try JSONDecoder().decode(OAFilterResponse.self, from: data)
         return Array(decoded.data.map(\.id).prefix(limit))
     }

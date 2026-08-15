@@ -38,9 +38,9 @@ struct TrailListView: View {
             }
         } else if store.trails.isEmpty {
             ContentUnavailableView {
-                Label("No Trails Nearby", systemImage: "mountain.2")
+                Label("No Trails", systemImage: "mountain.2")
             } description: {
-                Text("No routes were found within \(Int(store.searchRadiusKm)) km of the search area.")
+                Text("The Outdooractive project returned no routes.")
             }
         } else {
             List(store.trails) { trail in
