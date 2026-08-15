@@ -17,6 +17,7 @@ The cost is real: four files per feature and more ceremony than `@Observable` wo
 ```
 AppFeature                 root; composes children with Scope, owns cross-feature routing
 ├── TrailListFeature       Outdooractive Data API search, list, detail
+├── RecommendFeature       route suggestions from a free-text ask + recorded fitness
 ├── MapFeature             MapLibre map state, offline coverage, region download
 ├── SessionFeature         live hike: GPS + heart rate + energy + timer
 └── ElevationChartFeature  history list, elevation/heart-rate chart
@@ -36,6 +37,34 @@ Every piece of I/O is a `@DependencyClient` struct registered in `DependencyValu
 | `StorageClient` | SQLite (`libsqlite3` from the iOS SDK) |
 | `TileCacheClient` | `MLNOfflineStorage` + `LRUCache` + `MVTTools` |
 | `TrackFileClient` | `gis-tools-gpx` + `gis-tools-fit` |
+| `RecommendationClient` | Apple's on-device `FoundationModels`, with a deterministic scorer behind it |
+
+### Recommendation: three tiers, and a result that says which one ran
+
+`FoundationModels` is iOS 26; the deployment target is iOS 17. So the fallback is not a nicety — most devices this builds for cannot run the model at all, and even where it is present the assets may be missing or Apple Intelligence switched off.
+
+Three engines answer the same question, in descending order of what they know:
+
+| Tier | Where | Knows |
+|---|---|---|
+| `.service` | `trail-advisor` over HTTPS | The whole normalized catalogue, with a centroid and terrain features per route |
+| `.onDevice` | `FoundationModels`, iOS 26+ | Whatever candidates the app holds |
+| `.localScoring` | A deterministic scorer | The same candidates, ranked arithmetically |
+
+`RecommendFeature` picks tier 1; `RecommendationClient` routes between 2 and 3. Each tier degrades into the one below it on any failure, so a hiker in a valley with no signal still gets a ranked list.
+
+Two rules keep the degradation honest:
+
+- **The result carries the engine that actually ran**, never the one that was asked for, so the UI cannot imply an answer came from the model when it didn't.
+- **A tier chosen by name is not a fallback.** Picking `.localScoring` passes `allowOnDevice: false`, which skips the model outright and attaches no note — a note explaining an unavailability would be describing a degradation that never happened. See `AUDIT.md`, round eight.
+
+Three more things are worth knowing about the model tier:
+
+- **`availability` reporting `.available` does not mean generation will succeed.** The Simulator reports the model as available and then fails with `GenerationError -1`, because it has no Apple Intelligence assets installed. The client therefore treats availability as a hint and relies on catching the failure.
+- **The model's output is not trusted.** `ModelOutputResolver` matches every returned id against the candidate list and drops anything invented, duplicated, or missing a reason. It is deliberately free of any `FoundationModels` type so it can be tested where the model cannot run.
+- **An empty shortlist is a failure, not an answer.** If nothing survives resolution, the request falls through to the scorer rather than showing the hiker a blank list.
+
+The scorer reads distance, duration, gradient and difficulty out of the query, then ranks candidates on distance from what was asked and from what the hiker's own history shows they do. Ties break on id, so ordering is stable and assertable.
 
 ## Persistence: SQLite, and why not JSON
 
@@ -179,7 +208,7 @@ A healthy region now reports `8/8 tiles decoded · 1943 features · 14 layers`.
 
 Discovery is two-phase, because there is no single "tours near here" endpoint:
 
-1. `GET /filter/tour?lat=&lon=&radius=` → a list of bare IDs
+1. `GET /filter/tour` → a list of bare IDs
 2. `GET /oois/{id,id,…}` → the full objects, batched ten at a time
 
 Three things about the response shape are worth knowing, and all three are covered by tests:
@@ -188,7 +217,13 @@ Three things about the response shape are worth knowing, and all three are cover
 - `geometry` is **a space-separated `"lon,lat,alt"` string, not GeoJSON**. `OATour.parseGeometry` handles it and drops malformed vertices rather than failing the whole decode.
 - Ascent and descent live under `elevation`, difficulty under `rating`, and text fields are HTML fragments that need stripping before display.
 
-The `limit` parameter on `/filter/tour` is **sent but ignored** by the server: a 30 km search returns roughly 9,800 IDs regardless. The client truncates, which is what keeps phase 2 to two batched requests instead of about a thousand sequential ones. Without that truncation the Explore tab hangs — it did, until the app was actually run and watched.
+`/filter/tour` honours **none** of the filters it accepts.
+
+`limit` is ignored: every call returns roughly 9,800 IDs. The client truncates, which is what keeps phase 2 to two batched requests instead of about a thousand sequential ones. Without that truncation the Explore tab hangs — it did, until the app was actually run and watched.
+
+`lat`, `lon`, and `radius` are ignored too, which took longer to notice because nothing visibly breaks. Requests from coordinates 480 km apart return byte-for-byte the same ID set, as does a request carrying no location at all. The app used to send all three and describe itself as finding "routes near you"; it did nothing of the kind, and the mixture of German, Romanian, and Catalan routes in Explore was the symptom nobody read correctly. Those parameters are no longer sent, and `searchNearby(center:radiusKm:)` is now `fetchRoutes(limit:)` — a name that describes what the endpoint actually does.
+
+**Filtering by location cannot be fixed on the client.** Doing it honestly means holding every route's geometry to test it against a radius, which means pulling the whole catalogue onto the phone first. That is the job of a service, and it is the first thing the companion service in `trail-advisor` does: it normalizes the catalogue once, derives a centroid per route, and filters from those. See `AUDIT.md`, round seven.
 
 ## What I would do differently with more time
 

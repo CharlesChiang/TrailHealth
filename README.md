@@ -2,13 +2,15 @@
 
 A hiking companion for iOS, built as a portfolio piece against Outdooractive's actual technical stack: The Composable Architecture, MapLibre Native, and Outdooractive's own `gis-tools`, `mvt-tools`, `gis-tools-gpx`, and `gis-tools-fit`.
 
-**Status:** builds clean, runs on the Simulator, 70 tests passing. Every feature below has been exercised on a running device, not just compiled.
+**Status:** builds clean, runs on the Simulator, 117 tests passing. Every feature below has been exercised on a running device, not just compiled.
+
+Route recommendations are answered by a companion service, [`trail-advisor`](https://github.com/CharlesChiang/TrailAdvisor) — a Swift/Hummingbird server that normalizes Outdooractive's catalogue and filters it by area, which the client provably cannot do (see `AUDIT.md`, round seven). It runs at `https://api.tcchiang.dev`, so a fresh clone gets the full experience with nothing to set up. When it is unreachable the app degrades to on-device ranking and says so.
 
 ## What it does
 
 | Feature | The problem it addresses | How it works |
 |---|---|---|
-| **Trail discovery** | Finding real routes near you | `TrailListFeature` calls the live Outdooractive Data API with the public test credentials. Two-phase fetch (`/filter/tour` for IDs, then batched `/oois/`), with the route geometry parsed from Outdooractive's space-separated coordinate string format |
+| **Trail discovery** | Getting real route data out of a real API | `TrailListFeature` calls the live Outdooractive Data API with the public test credentials. Two-phase fetch (`/filter/tour` for IDs, then batched `/oois/`), with the route geometry parsed from Outdooractive's space-separated coordinate string format. **Not filtered by location** — `/filter/tour` ignores `lat`/`lon`/`radius`, so the app shows a slice of the catalogue rather than what is nearby. See [AUDIT.md](AUDIT.md) round seven |
 | **Offline maps** | Maps going blank when signal drops — the complaint that comes up most about outdoor apps | "Download Area" creates a real `MLNOfflinePack` over the current viewport at z10–14, with live progress. The map then renders with no network. The style is bundled in the app, so a cold launch offline still has something to draw with |
 | **Offline data verification** | "The download finished" is not the same claim as "the data is usable" | After a download, the app decodes a sample of the stored tiles with **mvt-tools** and reports what is actually inside — tiles decoded, feature count, layer names. `MLNOfflineStorage`'s database is opaque; this is what turns a green badge into evidence |
 | **Live recording** | One app for route, elevation, and heart rate | `SessionFeature` runs four concurrent streams — GPS, heart rate, active energy, timer — each independently cancellable. Every fix is written to SQLite immediately, so a crash mid-hike costs at most one point |
@@ -35,9 +37,10 @@ brew install xcodegen && xcodegen generate && open TrailHealth.xcodeproj
 
 Re-run `xcodegen generate` after editing `project.yml` **or after adding any new Swift file**.
 
-All four tabs work in the Simulator:
+All five tabs work in the Simulator:
 
-- **Explore** — hits the live API; real German alpine routes with photos
+- **Explore** — hits the live API; real routes with photos and German descriptions. The test project's data is spread across Europe and the API applies no location filter, so expect a mix rather than routes near any particular place
+- **For You** — describe the hike you want ("a gentle 2 hours", "something steep"); routes are ranked against that and against the fitness your recorded hikes show. Three engines can answer and the screen always names the one that actually ran: the `trail-advisor` service, Apple's on-device model on iOS 26 hardware with Apple Intelligence, or a deterministic scorer. Each falls back to the next, so no signal still means a ranked list. The picker in the top-right forces a tier — useful for seeing the difference, since the service ranks the whole catalogue by area while the on-device tiers only see what the app has loaded. The Simulator never reaches the model: it reports it as available and then fails, having no Apple Intelligence assets installed
 - **Map** — MapLibre vector map over OpenFreeMap's OSM planet tiles (no API key needed); "Download Area" produces a genuine offline pack, the badge flips to "Offline Ready" with the cached size, and a verification banner reports what mvt-tools decoded out of the stored tiles
 - **Record** — drive it with `xcrun simctl location <udid> set <lat>,<lon>` to feed GPS fixes; distance and duration accumulate live. Calories fall back to a MET estimate when no Apple Watch is supplying active energy
 - **History** — the chart, stats, and session list, backed by SQLite. Drop a `.gpx` or `.fit` file into the app's folder in Files, then use Import; swipe any hike to export it as GPX
@@ -47,12 +50,19 @@ Heart rate needs a physical device with a paired Apple Watch. Everything else ru
 ## Tests
 
 ```bash
-xcodebuild test -project TrailHealth.xcodeproj -scheme TrailHealthTests -destination 'platform=iOS Simulator,name=iPhone 16 Pro'
+xcodebuild test -project TrailHealth.xcodeproj -scheme TrailHealth -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-70 tests across 12 suites:
+A bare `name=` resolves against your *newest installed* runtime, so name a device that exists there — `xcrun simctl list devices available` shows which. Naming one that only exists on an older runtime fails with "Unable to find a device matching the provided destination specifier", which reads like the simulator is missing when it is only on a different iOS.
+
+117 tests across 21 suites:
 
 - `SessionFeatureTests` — the recording state machine, including that a HealthKit failure still completes and keeps the hike, and that a storage failure keeps it recoverable instead
+- `FitnessProfileTests` — medians survive one outlier outing; aborted and in-progress recordings are excluded; no history yields no profile rather than invented averages
+- `QueryIntentTests` — duration becomes distance at the hiker's own recorded pace, explicit distances are taken literally, and an unrecognisable request leaves every target unset
+- `HeuristicRecommenderTests` — ranking by closeness, difficulty ceilings, and a stable tie-break so the order is assertable
+- `ModelOutputResolverTests` — routes the model invented, named twice, or left unexplained are dropped; its ordering is otherwise preserved
+- `RecommendFeatureTests` / `RecommendHandoffTests` — availability and profile on appear, presets, candidate fetching, failure surfacing, and handing a pick to the map
 - `MapFeatureTests` — download progress, failure rollback, coverage badge, concurrent-download guard
 - `TileValidationTests` — a finished download always triggers a decode check; a pack that downloads bytes but decodes to zero features is reported unhealthy
 - `TrailAPIParsingTests` — the real API envelope, the coordinate-string geometry format, malformed input, HTML stripping

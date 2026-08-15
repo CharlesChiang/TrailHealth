@@ -7,16 +7,18 @@ struct AppFeature {
     struct State: Equatable {
         var selectedTab: Tab = .trails
         var trailList = TrailListFeature.State()
+        var recommend = RecommendFeature.State()
         var map = MapFeature.State()
         var session = SessionFeature.State()
         var elevationChart = ElevationChartFeature.State()
 
-        enum Tab: Hashable { case trails, map, session, history }
+        enum Tab: Hashable { case trails, recommend, map, session, history }
     }
 
     enum Action {
         case tabSelected(State.Tab)
         case trailList(TrailListFeature.Action)
+        case recommend(RecommendFeature.Action)
         case map(MapFeature.Action)
         case session(SessionFeature.Action)
         case elevationChart(ElevationChartFeature.Action)
@@ -24,6 +26,7 @@ struct AppFeature {
 
     var body: some ReducerOf<Self> {
         Scope(state: \.trailList, action: \.trailList) { TrailListFeature() }
+        Scope(state: \.recommend, action: \.recommend) { RecommendFeature() }
         Scope(state: \.map, action: \.map) { MapFeature() }
         Scope(state: \.session, action: \.session) { SessionFeature() }
         Scope(state: \.elevationChart, action: \.elevationChart) { ElevationChartFeature() }
@@ -35,9 +38,11 @@ struct AppFeature {
                 state.selectedTab = tab
                 return .none
 
-            // Trails loaded in the list become the routes the map draws.
+            // Trails loaded in the list become the routes the map draws, and the pool
+            // the recommender chooses from — so it doesn't refetch what Explore has.
             case let .trailList(.searchResponse(.success(trails))):
                 state.map.trails = trails
+                state.recommend.trails = trails
                 return .none
 
             // Selecting a trail hands it to the map and switches tabs.
@@ -54,12 +59,31 @@ struct AppFeature {
                 state.trailList.selectedTrail = nil
                 return .none
 
+            // A recommended route goes to the map the same way a listed one does.
+            case let .recommend(.trailSelected(trail)):
+                state.map.selectedTrail = trail
+                if !state.map.trails.contains(where: { $0.id == trail.id }) {
+                    // Not the pool alone: a service pick is a route the app never held.
+                    state.map.trails = state.recommend.knownTrails
+                }
+                state.selectedTab = .map
+                state.trailList.selectedTrail = nil
+                return .none
+
+            // The recommender fetches its own candidates when the hiker reaches it before
+            // Explore has loaded; those are just as good for the map.
+            case let .recommend(.recommendationResponse(.success(outcome))):
+                if state.map.trails.isEmpty {
+                    state.map.trails = outcome.candidates
+                }
+                return .none
+
             // A finished hike should show up in History immediately.
             case .session(.sessionCompleted):
                 state.selectedTab = .history
                 return .send(.elevationChart(.task))
 
-            case .trailList, .map, .session, .elevationChart:
+            case .trailList, .recommend, .map, .session, .elevationChart:
                 return .none
             }
         }

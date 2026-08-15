@@ -22,6 +22,11 @@
 	<string>1</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSHealthShareUsageDescription</key>
 	<string>TrailHealth reads your heart rate to display it in real time during hikes.</string>
 	<key>NSHealthUpdateUsageDescription</key>

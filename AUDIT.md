@@ -377,3 +377,142 @@ patch 就是刪掉 `pkgConfig: "sqlite3",` —— `module.modulemap` 本身的 `
 「我找到一個可行解」和「我找到最好的解」是兩回事。第三輪的解法我驗證過、能動、有文件 —— 但我沒有繼續問「有沒有更小的切入點」。
 
 真正的病灶是一個 224 KB 套件裡的一行,我卻去動了它 290 MB 的上游消費者。**修在最靠近病因的地方,而不是最靠近症狀的地方。**
+
+---
+
+# 第七輪:API 從未套用位置篩選 (2026-08-14)
+
+## 怎麼發現的
+
+不是讀 App 的程式碼發現的 —— 是在寫一個吃同一份 API 的服務時,ingest 第一次跑就掛了:
+
+```
+ingest failed for harz: sqlite: UNIQUE constraint failed: routes.id
+```
+
+兩個區域的路線 id 撞了。Harz 在北緯 51.75,阿爾卑斯在 47.42,相距約 480 公里,不該有任何共同路線。
+
+## 診斷
+
+直接打三次 API 比對:
+
+```
+lat=47.42 lon=10.99 radius=30000  → 9,837 筆
+lat=51.75 lon=10.62 radius=30000  → 9,837 筆
+(完全不帶位置參數)                 → 9,837 筆
+
+前 5 筆完全相同:是
+兩份 id 集合完全相同:是
+```
+
+**`/filter/tour` 忽略 `lat`、`lon`、`radius`。** 它也忽略 `limit`(這一點第四輪就知道了)。這個端點不管收到什麼篩選條件,都回傳整個測試專案。
+
+## App 因此對使用者說了不實的話
+
+三處:
+
+| 位置 | 原本寫的 | 問題 |
+|---|---|---|
+| `TrailListView` 空狀態 | 「No routes were found within 30 km of the search area」 | 從來沒有 30 公里這回事 |
+| `README.md` | 「Finding real routes near you」 | 沒有 near you |
+| `ARCHITECTURE.md` | `GET /filter/tour?lat=&lon=&radius=` | 暗示這些參數有作用 |
+
+而且症狀其實一直在畫面上:Explore 混著德文、羅馬尼亞文(`Wanderung zur Șiria Festung`)、加泰隆尼亞文的路線。抓下來的 1,200 筆資料質心分佈在整個歐洲 —— 最密集的區塊是庇里牛斯山的 Val d'Aran 山谷,阿爾卑斯只有零星幾條。**那個混雜的清單就是證據,只是沒有人把它讀對。**
+
+## 修正
+
+- `searchNearby(center:radiusKm:)` → `fetchRoutes(limit:)`。名字現在描述端點實際做的事。
+- 不再送出 `lat`/`lon`/`radius`。送出伺服器會忽略的參數,等於在程式碼裡宣稱有一個不存在的篩選。
+- `TrailListFeature.State` / `RecommendFeature.State` 的 `searchCenter` / `searchRadiusKm` 換成 `routeLimit`。兩個 feature 因此不再需要 `import CoreLocation`。
+- 空狀態文案改成「The Outdooractive project returned no routes.」
+- README 與 ARCHITECTURE 改成準確敘述,並說明為什麼客戶端修不了。
+
+110 個測試仍全數通過。
+
+## 為什麼客戶端修不了
+
+誠實地做位置篩選,需要拿到每條路線的幾何才能算距離 —— 也就是要先把整份目錄(約 9,800 條)拉到手機上。那正是第四輪讓 Explore 卡死的那個 fan-out。
+
+所以這件事只能由服務做:正規化一次、每條路線derive 出質心、之後從質心篩。伴生服務 `trail-advisor` 的第一件工作就是這個,而它做到了 App 做不到、上游也沒提供的事。
+
+## 教訓
+
+前六輪的結論都是「跑起來看,不要只讀程式碼」。這一輪比那更進一步:**App 一直在畫面上顯示證據,執行也沒有錯誤,測試也全過。**
+
+真正戳破它的,是拿同一份 API 去做第二件事 —— 服務需要「區域」這個概念,而 API 給不出來,約束一浮現,謊言就撐不住了。單一用途下能自洽的錯誤假設,換一個用途就會露餡。
+
+---
+
+# 第八輪:引擎選單的第三個選項是死的 (2026-08-15)
+
+## 怎麼發現的
+
+服務部署完成後,在模擬器上逐項點過去驗收。選單切到「This device」,結果列上方寫著:
+
+```
+ƒ(x)  Ranked on this device
+      On-device model needs iOS 26. Ranked on this device instead.
+```
+
+「instead」—— 相對於什麼?使用者要的就是這個。回頭把選單打開確認勾在哪一項,勾的確實是 This device。
+
+## 兩個 bug,同一個根源
+
+`RecommendationClient.recommend(query:profile:trails:)` 收不到使用者的偏好,所以它只能永遠假設對方想要模型。
+
+**其一 —— 對使用者說了不實的話。** 模型不可用時,它一律附上 `availability.explanation`。使用者明明沒有要求模型,卻被告知一次沒發生過的降級。
+
+**其二 —— 選項在真機上根本沒作用。** 同一個假設的另一半是這行:
+
+```swift
+if #available(iOS 26.0, *), OnDeviceRecommender.availability() == .available {
+```
+
+在 iOS 26 的真機上,選「This device」還是會去跑模型,然後回報 `.onDevice`。選單的第三個選項等於不存在。模擬器是 iOS 18,這條路永遠走不到,所以症狀只剩下那句多餘的說明 —— 真正嚴重的那一半被藏起來了。
+
+## 第三個 bug:候選池被答案吃掉
+
+驗第二輪時發現的。切到 This device 之後,排出來的是**跟服務完全相同的三條路線、完全相同的順序**。
+
+```swift
+case let .recommendationResponse(.success(outcome)):
+    state.trails = outcome.candidates   // ← 服務只回傳「被選中的」那幾條
+```
+
+服務刻意只回傳 picks 的完整資料(回整份 slate 會讓 response 大一個數量級)。那三條寫進 `state.trails` 之後,下一次本機排序的候選池就只剩三條 —— 從三條裡挑三條,不是排序。
+
+畫面上的結果是**兩個引擎看起來得出一致結論**,實際上是後者無從選擇。對一個賣點就是三層降級的 demo 來說,這是最糟的一種壞法:它不會報錯,看起來還很像刻意設計的。
+
+而且它只在「先跑服務、再切本機」這個順序下出現。先切本機是好的。
+
+## 修正
+
+- `recommend` 增加 `allowOnDevice: Bool`。`.localScoring` 傳 `false` —— 不跑模型,也不附說明。它仍然是上面兩層的退路。
+- `State.trails`(候選池)與 `State.resultTrails`(結果指涉的路線)拆開。`knownTrails` 合併兩者供渲染查表用 —— 服務的 pick 可能是 App 從來沒持有過的路線。
+- `Outcome.pool` 為 optional:只有真正建立過候選池的那一輪會覆寫它,服務回答不會。
+
+補了兩個測試釘住:`allowOnDevice == false` 必須被傳下去,以及服務回答後 `state.trails` 必須原封不動。117 個測試通過。
+
+## 教訓
+
+又是跑起來才發現的,但這一輪的變化是:**證據就寫在畫面上,而且是一句完整的英文句子。**
+
+「Ranked on this device instead」— 這句話裡有一個 instead。讀程式碼時它是合理的字串常數,顯示在使用者剛剛親手選的選項下面時,它才變成一句謊話。**文案的正確性取決於脈絡,而脈絡只有在執行時才存在。**
+
+第二個 bug 更值得記:它的表現是「結果一致」,而一致看起來從來不像 bug。要戳破它,必須先預期兩個引擎**應該**給出不同答案,然後對相同的答案起疑。沒有這個預期,那三條 Val d'Aran 路線會被當成三層架構運作良好的證明。
+
+## 同一輪順帶發現的兩件事
+
+**README 給的測試指令會直接失敗。** 它寫 `-scheme TrailHealthTests`,但專案裡沒有這個 scheme,只有 `TrailHealth`。改對之後仍然失敗:
+
+```
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+        { platform:iOS Simulator, OS:latest, name:iPhone 16 Pro }
+```
+
+`name=` 不帶 OS 時,xcodebuild 會補上 `OS:latest` —— 而這台機器最新的 runtime 是 iOS 26.5,那底下沒有 iPhone 16 Pro。錯誤訊息看起來像「模擬器不存在」,實際上是「不在最新的那個 iOS 底下」。README 現在改用 iPhone 17 Pro,並說明這個陷阱。
+
+**審閱者的第一個動作就是複製貼上這一行。** 它從第一輪就是錯的,沒被發現是因為我一直用自己組的指令跑測試,從來沒跑過 README 上寫的那一行。
+
+**第四處 near you。** 第七輪清掉了三處不實的位置宣稱,漏了 For You 的空狀態:「Suggestions are matched against the routes near you」。那一輪是用 grep 找的,而空狀態只有在沒有結果時才會顯示 —— 我當時每次都直接送出查詢,畫面上根本沒出現過這行字。
+

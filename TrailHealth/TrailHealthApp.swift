@@ -25,6 +25,10 @@ struct AppView: View {
                 .tabItem { Label("Explore", systemImage: "mountain.2.fill") }
                 .tag(AppFeature.State.Tab.trails)
 
+            RecommendView(store: store.scope(state: \.recommend, action: \.recommend))
+                .tabItem { Label("For You", systemImage: "sparkles") }
+                .tag(AppFeature.State.Tab.recommend)
+
             MapContainerView(store: store.scope(state: \.map, action: \.map))
                 .tabItem { Label("Map", systemImage: "map.fill") }
                 .tag(AppFeature.State.Tab.map)
@@ -51,5 +55,6 @@ struct AppView: View {
         $0.locationClient = .previewValue
         $0.storageClient = .previewValue
         $0.tileCacheClient = .previewValue
+        $0.recommendationClient = .previewValue
     })
 }

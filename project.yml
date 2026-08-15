@@ -76,6 +76,10 @@ targets:
       path: TrailHealth/Info.plist
       properties:
         CFBundleDisplayName: TrailHealth
+        # The Simulator reaches a locally-run TrailAdvisor over plain HTTP on
+        # 127.0.0.1. A deployed service is HTTPS and needs no exception.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         # Lets users drop GPX/FIT files straight into the app from Files or a Mac,
         # and open them in place rather than forcing a copy.
         UIFileSharingEnabled: true
