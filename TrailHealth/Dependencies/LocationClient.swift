@@ -109,7 +109,13 @@ private final class LocationManagerProxy: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = 5
         manager.activityType = .fitness
+        #if !os(watchOS)
+        // Unavailable on watchOS, and unnecessary there: what keeps location flowing on
+        // the watch is the running `HKWorkoutSession`, not this flag. On iOS it matters —
+        // CoreLocation will otherwise pause updates when it thinks the user has stopped,
+        // which on a rest break silently ends the track.
         manager.pausesLocationUpdatesAutomatically = false
+        #endif
     }
 
     func requestAlwaysAuthorization() {

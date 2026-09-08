@@ -4,6 +4,7 @@ options:
   bundleIdPrefix: com.charleschiang
   deploymentTarget:
     iOS: "17.0"
+    watchOS: "10.0"
   createIntermediateGroups: true
   xcodeVersion: "16"
   # XcodeGen also lists local packages as navigator folder references, which Xcode 26
@@ -58,6 +59,11 @@ targets:
         # MVTTools builds with .interoperabilityMode(.Cxx); anything importing it must match.
         SWIFT_OBJC_INTEROP_MODE: objcxx
     dependencies:
+      # The watch app is standalone — it records on its own and hands the finished hike
+      # back over WatchConnectivity. It is embedded here because that is how watch apps
+      # are distributed, not because it depends on the phone at runtime.
+      - target: TrailHealthWatch
+        embed: true
       - package: ComposableArchitecture
         product: ComposableArchitecture
       - package: MapLibreNative
@@ -96,6 +102,60 @@ targets:
       path: TrailHealth/TrailHealth.entitlements
       properties:
         com.apple.developer.healthkit: true
+
+  TrailHealthWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - TrailHealthWatch
+      # Shared with the phone rather than reimplemented. `SessionFeature` talks only to
+      # dependency clients — no UIKit, no MapLibre — so the recording state machine is
+      # the same code on both platforms and cannot drift between them. What differs is
+      # the HealthKit *implementation*, which is selected by `#if os(watchOS)`.
+      - path: TrailHealth/Models/HikingSession.swift
+      - path: TrailHealth/Models/ElevationPoint.swift
+      # Not used by the watch UI, but `StorageClient.previewValue` builds its fixture
+      # from `Trail.mockZugspitz`. Including it keeps one StorageClient for both
+      # platforms instead of carving the previews out with #if.
+      - path: TrailHealth/Models/Trail.swift
+      - path: TrailHealth/Dependencies/LocationClient.swift
+      - path: TrailHealth/Dependencies/HealthKitClient.swift
+      - path: TrailHealth/Dependencies/WatchWorkoutBox.swift
+      - path: TrailHealth/Dependencies/StorageClient.swift
+      - path: TrailHealth/Dependencies/WatchSyncClient.swift
+      - path: TrailHealth/Features/Session/SessionFeature.swift
+    settings:
+      base:
+        SWIFT_VERSION: "5"
+        WATCHOS_DEPLOYMENT_TARGET: "10.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.charleschiang.TrailHealth.watchkitapp
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: ComposableArchitecture
+        product: ComposableArchitecture
+    info:
+      path: TrailHealthWatch/Info.plist
+      properties:
+        CFBundleDisplayName: TrailHealth
+        # A single-target watch app (watchOS 7+), not the old app/extension pair.
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.charleschiang.TrailHealth
+        # Without this the app is suspended when the wrist drops and the hike stops
+        # recording mid-walk — the failure everyone hits first on watchOS.
+        WKBackgroundModes:
+          - workout-processing
+        WKRunsIndependentlyOfCompanionApp: true
+        NSLocationWhenInUseUsageDescription: "TrailHealth needs your location to track your hike."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "TrailHealth needs background location to keep recording while your wrist is down."
+        NSHealthShareUsageDescription: "TrailHealth reads your heart rate and energy during a hike."
+        NSHealthUpdateUsageDescription: "TrailHealth saves your completed hiking workouts to the Health app."
+    entitlements:
+      path: TrailHealthWatch/TrailHealthWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
 
   TrailHealthTests:
     type: bundle.unit-test

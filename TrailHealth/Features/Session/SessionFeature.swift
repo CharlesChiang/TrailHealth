@@ -19,7 +19,18 @@ struct SessionFeature {
         enum Status: Equatable { case idle, recording, paused, saving, completed }
         enum LocationAuthStatus: Equatable { case unknown, denied, authorized }
 
-        var canStart: Bool { status == .idle && locationAuthStatus == .authorized }
+        /// `.completed` counts as ready.
+        ///
+        /// It did not, and the result was that a hike could only be recorded once per
+        /// launch: `.sessionCompleted` leaves the status at `.completed` and nothing ever
+        /// moved it back. On the phone the bug hid behind the tab switch to History — the
+        /// dead Record screen was one tab away and said "Hike Saved", which reads like a
+        /// destination rather than a dead end. On the watch there is no tab to hide it.
+        ///
+        /// `startTapped` itself never checked the status, so this is the whole fix.
+        var canStart: Bool {
+            (status == .idle || status == .completed) && locationAuthStatus == .authorized
+        }
         var distanceKm: Double { (currentSession?.totalDistanceMeters ?? 0) / 1000 }
         var ascentMeters: Double { currentSession?.elevationGainMeters ?? 0 }
         var activeCalories: Double { currentSession?.activeCalories ?? 0 }
@@ -57,6 +68,7 @@ struct SessionFeature {
     @Dependency(\.date.now) var now
 
     private enum CancelID { case location, heartRate, energy, timer }
+
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
@@ -149,16 +161,28 @@ struct SessionFeature {
                             return
                         }
 
-                        // HealthKit is a secondary destination. Authorization can be
-                        // declined or revoked at any time, and a hike already safely on
-                        // disk must not be held hostage to it — report and carry on.
+                        // The hike is safe from here, so the screen moves on **before**
+                        // HealthKit is asked for anything.
+                        await send(.sessionCompleted)
+
+                        // HealthKit is a secondary destination and is no longer waited on.
+                        // Authorization can be declined or revoked, and — the reason this
+                        // moved below `sessionCompleted` — `finishWorkout()` can simply
+                        // never return. On a watch whose workout session failed to start
+                        // it does exactly that, and awaiting it left the hike sitting in
+                        // `.saving` for ever: both buttons disabled, no error, no way out.
+                        //
+                        // A timeout was the obvious fix and the wrong one. A task group
+                        // still awaits its children when the scope ends, and the hung call
+                        // ignores cancellation, so the group hangs exactly as before.
+                        // Not waiting is the only thing that actually works, and it costs
+                        // nothing: a hike already on disk gains nothing from the hiker
+                        // watching a spinner while a daemon decides whether to answer.
                         do {
                             try await healthKitClient.endWorkout(session: session)
                         } catch {
                             await send(.exportFailed(error.localizedDescription))
                         }
-
-                        await send(.sessionCompleted)
                     }
                 )
 

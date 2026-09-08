@@ -17,12 +17,20 @@ struct AppFeature {
 
     enum Action {
         case tabSelected(State.Tab)
+        /// Fired once when the app starts, to begin listening for hikes from the watch.
+        case task
+        /// A hike recorded on the watch has arrived. See `WatchSyncClient`.
+        case hikeReceivedFromWatch(HikingSession)
+        case watchImportFailed(String)
         case trailList(TrailListFeature.Action)
         case recommend(RecommendFeature.Action)
         case map(MapFeature.Action)
         case session(SessionFeature.Action)
         case elevationChart(ElevationChartFeature.Action)
     }
+
+    @Dependency(\.watchSyncClient) var watchSyncClient
+    @Dependency(\.storageClient) var storageClient
 
     var body: some ReducerOf<Self> {
         Scope(state: \.trailList, action: \.trailList) { TrailListFeature() }
@@ -37,6 +45,38 @@ struct AppFeature {
             case let .tabSelected(tab):
                 state.selectedTab = tab
                 return .none
+
+            case .task:
+                // Delivery is driven by the system, not by this app being open — a hike
+                // finished on the watch arrives whenever the pair is next together, which
+                // may be long after the watch stopped recording.
+                return .run { send in
+                    watchSyncClient.activate()
+                    for await hike in AsyncStream(HikingSession.self, { continuation in
+                        watchSyncClient.receive { continuation.yield($0) }
+                    }) {
+                        await send(.hikeReceivedFromWatch(hike))
+                    }
+                }
+
+            case let .hikeReceivedFromWatch(hike):
+                return .run { send in
+                    do {
+                        // `importSession`, not `saveSession`: the hike arrives complete,
+                        // and `saveSession` writes only the header — every track point
+                        // would be silently dropped.
+                        try await storageClient.importSession(session: hike)
+                        await send(.elevationChart(.task))
+                    } catch {
+                        await send(.watchImportFailed(error.localizedDescription))
+                    }
+                }
+
+            case let .watchImportFailed(message):
+                // Surfaced through the History tab's own error path rather than inventing
+                // a second place for errors to appear.
+                return .send(.elevationChart(.sessionsLoaded(.failure(
+                    WatchImportError.failed(message)))))
 
             // Trails loaded in the list become the routes the map draws, and the pool
             // the recommender chooses from — so it doesn't refetch what Explore has.

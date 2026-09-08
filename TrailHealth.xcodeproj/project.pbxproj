@@ -9,7 +9,10 @@
 /* Begin PBXBuildFile section */
 		0202D93E0A5E23648DB1B81D /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1D7E3F90AC2FEE320551AC /* ComposableArchitecture */; };
 		036BE8C78909E256026B2A0C /* AppFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C51EF1E9320D2554A1BF9BA /* AppFeature.swift */; };
+		053E8358BD8C75778FDFDEFB /* HealthKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8123A509514C20D31738A6D2 /* HealthKitClient.swift */; };
+		05A2DCF5376A10C9E9D7152A /* StorageClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 743EA9D55D9470402E707AA5 /* StorageClient.swift */; };
 		096CDF940319C2FC4106D1C4 /* GISToolsFIT in Frameworks */ = {isa = PBXBuildFile; productRef = FA2923D479AAE6B7DEB88DAE /* GISToolsFIT */; };
+		0BAEC41407553BCA16525EC3 /* TrailHealthWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C78C7663620138DC92D6CF3 /* TrailHealthWatchApp.swift */; };
 		0E13EE76D7CABBE1E56C40E4 /* ElevationPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7960FEAA30FE571D8484CE4A /* ElevationPoint.swift */; };
 		1922C97D1F55FBB99121563C /* TrailAdvisorClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D567BBCF89CC7D18E69FFFEB /* TrailAdvisorClient.swift */; };
 		19CFDCC971D68D6E03CA1D78 /* SessionFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706451EC3A0B11EAAF88FBF8 /* SessionFeature.swift */; };
@@ -17,10 +20,13 @@
 		203B8B5A3751F0B455960355 /* MapContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6811B05A3070EA1BC0428989 /* MapContainerView.swift */; };
 		25DFE060A0E9117429D77316 /* LRUCache in Frameworks */ = {isa = PBXBuildFile; productRef = C3FFE449206FBA4C71795D2F /* LRUCache */; };
 		2A68CF66E1B0ED438AAEFF54 /* Trail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE496EDBE20417DE7C847DF /* Trail.swift */; };
+		2ABD38A6F4908929D2E918E1 /* LocationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F56DFE6B3E53E9F54CA930 /* LocationClient.swift */; };
 		2CC0C2E6B1A383E81BDEA155 /* TrailHealthApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D630F50222181B9C8DF472 /* TrailHealthApp.swift */; };
 		2D04A9D498AF5FF60960F747 /* TileCacheClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56320740707F865EC73DCE2E /* TileCacheClient.swift */; };
 		2D66EDEF52467D9E45553349 /* TrailAPIParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65D96381F3BC2B624A50B96B /* TrailAPIParsingTests.swift */; };
+		35CD09F718347D66CCD2F32E /* WatchSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B4641355A2371302A4CC6D /* WatchSyncTests.swift */; };
 		3B2BC2CBC630AF9D1C683BC7 /* MapLibreViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CEF4F1442EDF355BCFBB35C /* MapLibreViewController.swift */; };
+		3F42796ADA39099667CB473D /* WatchWorkoutBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 145170F255118531EBF67D62 /* WatchWorkoutBox.swift */; };
 		41998280FB285854172ACC8D /* GISToolsGPX in Frameworks */ = {isa = PBXBuildFile; productRef = 7EB1A50DE022EDEB37C687FB /* GISToolsGPX */; };
 		44433607EE125A4CACF5EC49 /* LocationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F56DFE6B3E53E9F54CA930 /* LocationClient.swift */; };
 		4BB938B638E3EADED27B1536 /* TileValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDA48CD02DF131070ED62CC /* TileValidator.swift */; };
@@ -28,20 +34,27 @@
 		506FC378C0774F701DBB7C12 /* TrackFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 483A14E1BD6B28E896F88FDE /* TrackFileTests.swift */; };
 		53AB38079DB025BC77045B6E /* ElevationChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B8EED91CA1ECCAD52030E8 /* ElevationChartView.swift */; };
 		55CDF21B5328063654D05BC2 /* RecommendView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4CA199361336C53E7214984 /* RecommendView.swift */; };
+		59C73BCEA16A1D2F7D4BAD65 /* TrailHealthWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 16B28DF617CEF7F00DDD0D49 /* TrailHealthWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5FE9C25BF0965117A52F60FC /* StorageClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 743EA9D55D9470402E707AA5 /* StorageClient.swift */; };
 		623A7A118F59C14F0E041BFC /* DomainLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 772B77E9FDF9FBCF15B1CB1C /* DomainLogicTests.swift */; };
 		65E6F5DADE06CCDC517CAC82 /* SessionFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 732A2C127034BBF4A6D3B316 /* SessionFeatureTests.swift */; };
 		6CDD5EB5CDEE3E4A00C346BF /* GISTools in Frameworks */ = {isa = PBXBuildFile; productRef = 0F09D15A2646EF017E8F677B /* GISTools */; };
 		6F08ADBC4777203147B2C340 /* MapFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 431341D9817C3D8DD3877CB8 /* MapFeatureTests.swift */; };
 		6FDB13C37FAE3821FCBEBFB1 /* TrackFileClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE6344E577319BD19C000E3 /* TrackFileClient.swift */; };
+		759A5F11A6E3017723957323 /* WatchRecordFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D8866D44A1D1F276295289 /* WatchRecordFeature.swift */; };
 		7757E8965AC26C0043476D9E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 07D21B72BA3EC9CC29FAEA54 /* Assets.xcassets */; };
 		781BC2FD0B544B3835BE08A9 /* TrailListFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = F710C318B43F86C8636CF18E /* TrailListFeature.swift */; };
+		783B20E3F0832AFD753A2901 /* WatchWorkoutBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 145170F255118531EBF67D62 /* WatchWorkoutBox.swift */; };
 		822417948B2002D6735E28B9 /* FitnessProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE3D9C62E718F6347F3EFF3B /* FitnessProfile.swift */; };
 		839251205B9CBC6750E29998 /* RecommendFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1263D52F6A7CAFA5351D69B0 /* RecommendFeature.swift */; };
+		853BAF81E0D4F49F0A66DEE3 /* ElevationPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7960FEAA30FE571D8484CE4A /* ElevationPoint.swift */; };
 		89023939820B476D0F5798EA /* offline-style.json in Resources */ = {isa = PBXBuildFile; fileRef = 5CC844556841F967E7A6CE91 /* offline-style.json */; };
 		8A304E0CD758E5975159000A /* HealthKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8123A509514C20D31738A6D2 /* HealthKitClient.swift */; };
 		9B821D743D5EC3D6B23E2AFE /* HikingSession+GeoJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D1457169D27C0A2FD03E422 /* HikingSession+GeoJSON.swift */; };
 		9DCC10559940A1627211D774 /* TrailListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 203A310E97A0C8FE6644B1E2 /* TrailListView.swift */; };
+		9E790C51B839FBC989270F46 /* Trail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AE496EDBE20417DE7C847DF /* Trail.swift */; };
+		AF4384FC93B478EB81157AD3 /* HikingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB97DB70C6A6FA4AA35E2C57 /* HikingSession.swift */; };
+		B26A8544BA83674267ECF795 /* WatchSyncClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9A06C45832521EB4414E2CB /* WatchSyncClient.swift */; };
 		B56231E773A3980F79B93ACF /* MVTTools in Frameworks */ = {isa = PBXBuildFile; productRef = C59A99F13135F48A8414C25D /* MVTTools */; };
 		C4A0AEB3D4C26025474026CF /* RecommendationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5545815D24240A16A7C0E3FE /* RecommendationClient.swift */; };
 		C5EA9F35A0B24ADCE222471C /* HikingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB97DB70C6A6FA4AA35E2C57 /* HikingSession.swift */; };
@@ -49,11 +62,22 @@
 		CF52D64BE531167759549E0A /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2C09052CD5A59E80759C6ED /* SessionView.swift */; };
 		D34F149A8567847B4DDE21AD /* HikingSession+TrackFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824516BC1B8AD1DAB3D350FB /* HikingSession+TrackFile.swift */; };
 		D83F4687786BCF9536D3402D /* RecommendFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C196CECA5E0A2241F00F087 /* RecommendFeatureTests.swift */; };
+		E7941EA8CDC519CCE6200CF4 /* WatchRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0344893F30E6801AC969A9 /* WatchRecordView.swift */; };
+		E941D538F529263ED2FE3571 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = A60B0B55F2FB6E9CD115EDE1 /* ComposableArchitecture */; };
+		E9DA26ACE342BCAF2FA5385F /* SessionFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706451EC3A0B11EAAF88FBF8 /* SessionFeature.swift */; };
 		F7F01D9D983846F59475813D /* TrailAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A5F6296AB575F9162B3F5A /* TrailAPIClient.swift */; };
+		FD006D2B7A95435A9B207C9F /* WatchSyncClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9A06C45832521EB4414E2CB /* WatchSyncClient.swift */; };
 		FE1A44A52474A1181C91B113 /* ElevationChartFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = 859C59475678B14D48802419 /* ElevationChartFeature.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		025ADB325C66A122653D5AEC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5CBB622580615492DFEAB2E8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0F53AEA79156E5E5A3ED4C12;
+			remoteInfo = TrailHealthWatch;
+		};
 		FB25681851E62A1813602B90 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5CBB622580615492DFEAB2E8 /* Project object */;
@@ -63,12 +87,31 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		A54D014A16CB7590CA9F5503 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				59C73BCEA16A1D2F7D4BAD65 /* TrailHealthWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		04D8866D44A1D1F276295289 /* WatchRecordFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRecordFeature.swift; sourceTree = "<group>"; };
 		07D21B72BA3EC9CC29FAEA54 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1263D52F6A7CAFA5351D69B0 /* RecommendFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendFeature.swift; sourceTree = "<group>"; };
 		13A5F6296AB575F9162B3F5A /* TrailAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailAPIClient.swift; sourceTree = "<group>"; };
+		145170F255118531EBF67D62 /* WatchWorkoutBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWorkoutBox.swift; sourceTree = "<group>"; };
+		16B28DF617CEF7F00DDD0D49 /* TrailHealthWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TrailHealthWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1D1457169D27C0A2FD03E422 /* HikingSession+GeoJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HikingSession+GeoJSON.swift"; sourceTree = "<group>"; };
+		1FAFA5C3056390CF1D0A5856 /* TrailHealthWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TrailHealthWatch.entitlements; sourceTree = "<group>"; };
 		203A310E97A0C8FE6644B1E2 /* TrailListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailListView.swift; sourceTree = "<group>"; };
+		23B4641355A2371302A4CC6D /* WatchSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncTests.swift; sourceTree = "<group>"; };
 		2EDA48CD02DF131070ED62CC /* TileValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileValidator.swift; sourceTree = "<group>"; };
 		32174B22CAEF3492225E7A9C /* TrailHealth.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TrailHealth.entitlements; sourceTree = "<group>"; };
 		41D630F50222181B9C8DF472 /* TrailHealthApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailHealthApp.swift; sourceTree = "<group>"; };
@@ -95,8 +138,12 @@
 		824516BC1B8AD1DAB3D350FB /* HikingSession+TrackFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HikingSession+TrackFile.swift"; sourceTree = "<group>"; };
 		859C59475678B14D48802419 /* ElevationChartFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevationChartFeature.swift; sourceTree = "<group>"; };
 		8C51EF1E9320D2554A1BF9BA /* AppFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeature.swift; sourceTree = "<group>"; };
-		B46F47D2082A4620507A0AB0 /* TrailHealth.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TrailHealth.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C78C7663620138DC92D6CF3 /* TrailHealthWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailHealthWatchApp.swift; sourceTree = "<group>"; };
+		AA0344893F30E6801AC969A9 /* WatchRecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRecordView.swift; sourceTree = "<group>"; };
+		AF23F3E171DF873F68D1910D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B46F47D2082A4620507A0AB0 /* TrailHealth.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TrailHealth.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5B8EED91CA1ECCAD52030E8 /* ElevationChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElevationChartView.swift; sourceTree = "<group>"; };
+		B9A06C45832521EB4414E2CB /* WatchSyncClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncClient.swift; sourceTree = "<group>"; };
 		BB97DB70C6A6FA4AA35E2C57 /* HikingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HikingSession.swift; sourceTree = "<group>"; };
 		C9F56DFE6B3E53E9F54CA930 /* LocationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationClient.swift; sourceTree = "<group>"; };
 		CD1A7DEEE846A7B068C69581 /* TrailHealthTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TrailHealthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -108,6 +155,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		91927B17C16B391113050465 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E941D538F529263ED2FE3571 /* ComposableArchitecture in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97FEED791BEA8AE4D1894EAA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -161,6 +216,7 @@
 			children = (
 				B46F47D2082A4620507A0AB0 /* TrailHealth.app */,
 				CD1A7DEEE846A7B068C69581 /* TrailHealthTests.xctest */,
+				16B28DF617CEF7F00DDD0D49 /* TrailHealthWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -177,6 +233,8 @@
 				5DE6344E577319BD19C000E3 /* TrackFileClient.swift */,
 				D567BBCF89CC7D18E69FFFEB /* TrailAdvisorClient.swift */,
 				13A5F6296AB575F9162B3F5A /* TrailAPIClient.swift */,
+				B9A06C45832521EB4414E2CB /* WatchSyncClient.swift */,
+				145170F255118531EBF67D62 /* WatchWorkoutBox.swift */,
 			);
 			path = Dependencies;
 			sourceTree = "<group>";
@@ -241,6 +299,7 @@
 				732A2C127034BBF4A6D3B316 /* SessionFeatureTests.swift */,
 				483A14E1BD6B28E896F88FDE /* TrackFileTests.swift */,
 				65D96381F3BC2B624A50B96B /* TrailAPIParsingTests.swift */,
+				23B4641355A2371302A4CC6D /* WatchSyncTests.swift */,
 			);
 			path = TrailHealthTests;
 			sourceTree = "<group>";
@@ -275,11 +334,24 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		EDC8AB91B8BFE9135107F87C /* TrailHealthWatch */ = {
+			isa = PBXGroup;
+			children = (
+				AF23F3E171DF873F68D1910D /* Info.plist */,
+				1FAFA5C3056390CF1D0A5856 /* TrailHealthWatch.entitlements */,
+				8C78C7663620138DC92D6CF3 /* TrailHealthWatchApp.swift */,
+				04D8866D44A1D1F276295289 /* WatchRecordFeature.swift */,
+				AA0344893F30E6801AC969A9 /* WatchRecordView.swift */,
+			);
+			path = TrailHealthWatch;
+			sourceTree = "<group>";
+		};
 		FD997C6058EBFEB5484F386B = {
 			isa = PBXGroup;
 			children = (
 				8DCBE4D0C30DC61891C23FFD /* TrailHealth */,
 				B6D70D90C7FA971BAC23712C /* TrailHealthTests */,
+				EDC8AB91B8BFE9135107F87C /* TrailHealthWatch */,
 				351D10BECACA9431434D0697 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -294,10 +366,12 @@
 				D79B8660B30B3FC209BA2636 /* Sources */,
 				F5B16499FD91C852AC9F7F16 /* Resources */,
 				97FEED791BEA8AE4D1894EAA /* Frameworks */,
+				A54D014A16CB7590CA9F5503 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				743E3A1CF97E9D4EEB00FD81 /* PBXTargetDependency */,
 			);
 			name = TrailHealth;
 			packageProductDependencies = (
@@ -311,6 +385,25 @@
 			);
 			productName = TrailHealth;
 			productReference = B46F47D2082A4620507A0AB0 /* TrailHealth.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0F53AEA79156E5E5A3ED4C12 /* TrailHealthWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7692F5318A09BB2032E3658C /* Build configuration list for PBXNativeTarget "TrailHealthWatch" */;
+			buildPhases = (
+				D9D7CE38F287993B256AC943 /* Sources */,
+				91927B17C16B391113050465 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TrailHealthWatch;
+			packageProductDependencies = (
+				A60B0B55F2FB6E9CD115EDE1 /* ComposableArchitecture */,
+			);
+			productName = TrailHealthWatch;
+			productReference = 16B28DF617CEF7F00DDD0D49 /* TrailHealthWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 		8473F74C8ABDEC705960A881 /* TrailHealthTests */ = {
@@ -341,7 +434,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					0A2411EF81AA31CC8548D914 = {
-						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					0F53AEA79156E5E5A3ED4C12 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -371,6 +466,7 @@
 			projectRoot = "";
 			targets = (
 				0A2411EF81AA31CC8548D914 /* TrailHealth */,
+				0F53AEA79156E5E5A3ED4C12 /* TrailHealthWatch */,
 				8473F74C8ABDEC705960A881 /* TrailHealthTests */,
 			);
 		};
@@ -422,6 +518,27 @@
 				2CC0C2E6B1A383E81BDEA155 /* TrailHealthApp.swift in Sources */,
 				781BC2FD0B544B3835BE08A9 /* TrailListFeature.swift in Sources */,
 				9DCC10559940A1627211D774 /* TrailListView.swift in Sources */,
+				FD006D2B7A95435A9B207C9F /* WatchSyncClient.swift in Sources */,
+				783B20E3F0832AFD753A2901 /* WatchWorkoutBox.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D9D7CE38F287993B256AC943 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				853BAF81E0D4F49F0A66DEE3 /* ElevationPoint.swift in Sources */,
+				053E8358BD8C75778FDFDEFB /* HealthKitClient.swift in Sources */,
+				AF4384FC93B478EB81157AD3 /* HikingSession.swift in Sources */,
+				2ABD38A6F4908929D2E918E1 /* LocationClient.swift in Sources */,
+				E9DA26ACE342BCAF2FA5385F /* SessionFeature.swift in Sources */,
+				05A2DCF5376A10C9E9D7152A /* StorageClient.swift in Sources */,
+				9E790C51B839FBC989270F46 /* Trail.swift in Sources */,
+				0BAEC41407553BCA16525EC3 /* TrailHealthWatchApp.swift in Sources */,
+				759A5F11A6E3017723957323 /* WatchRecordFeature.swift in Sources */,
+				E7941EA8CDC519CCE6200CF4 /* WatchRecordView.swift in Sources */,
+				B26A8544BA83674267ECF795 /* WatchSyncClient.swift in Sources */,
+				3F42796ADA39099667CB473D /* WatchWorkoutBox.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -435,12 +552,18 @@
 				65E6F5DADE06CCDC517CAC82 /* SessionFeatureTests.swift in Sources */,
 				506FC378C0774F701DBB7C12 /* TrackFileTests.swift in Sources */,
 				2D66EDEF52467D9E45553349 /* TrailAPIParsingTests.swift in Sources */,
+				35CD09F718347D66CCD2F32E /* WatchSyncTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		743E3A1CF97E9D4EEB00FD81 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0F53AEA79156E5E5A3ED4C12 /* TrailHealthWatch */;
+			targetProxy = 025ADB325C66A122653D5AEC /* PBXContainerItemProxy */;
+		};
 		EAD3818224A889B231A5CF41 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 0A2411EF81AA31CC8548D914 /* TrailHealth */;
@@ -449,6 +572,24 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		187C5A4E75ADC791B40E9F72 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TrailHealthWatch/TrailHealthWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 6NS6WLCR89;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TrailHealthWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.charleschiang.TrailHealth.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 		3405AA41570F791551A904F2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -498,12 +639,30 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
+		};
+		4548C83B253C4C8B52BCDF1C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = TrailHealthWatch/TrailHealthWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 6NS6WLCR89;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TrailHealthWatch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.charleschiang.TrailHealth.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
 		};
 		64F796ADA278D1816C83C71C /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -561,10 +720,10 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -575,7 +734,7 @@
 				CODE_SIGN_ENTITLEMENTS = TrailHealth/TrailHealth.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6NS6WLCR89;
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = TrailHealth/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -598,7 +757,7 @@
 				CODE_SIGN_ENTITLEMENTS = TrailHealth/TrailHealth.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 6NS6WLCR89;
 				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = TrailHealth/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -671,6 +830,15 @@
 			buildConfigurations = (
 				D7D929CAF3FA3C645F66D1A0 /* Debug */,
 				73B818E0B07223E54C036397 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7692F5318A09BB2032E3658C /* Build configuration list for PBXNativeTarget "TrailHealthWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4548C83B253C4C8B52BCDF1C /* Debug */,
+				187C5A4E75ADC791B40E9F72 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -767,6 +935,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = D2EBDB9671E2C0E5C287EAEA /* XCRemoteSwiftPackageReference "gis-tools-gpx" */;
 			productName = GISToolsGPX;
+		};
+		A60B0B55F2FB6E9CD115EDE1 /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5B3FDC6274FBC2D2F1EC0295 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
+			productName = ComposableArchitecture;
 		};
 		B297E7894C0C02897493A89C /* MapLibre */ = {
 			isa = XCSwiftPackageProductDependency;

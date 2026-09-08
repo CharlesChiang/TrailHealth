@@ -12,7 +12,7 @@ struct SessionView: View {
                 case .recording: ActiveView(store: store, isPaused: false)
                 case .paused:    ActiveView(store: store, isPaused: true)
                 case .saving:    SavingView()
-                case .completed: CompletedView()
+                case .completed: CompletedView(store: store)
                 }
             }
             .navigationTitle("Record Hike")
@@ -299,6 +299,8 @@ private struct SavingView: View {
 }
 
 private struct CompletedView: View {
+    @Bindable var store: StoreOf<SessionFeature>
+
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "checkmark.circle.fill")
@@ -310,6 +312,18 @@ private struct CompletedView: View {
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+
+            // Without this the screen is a dead end — see `SessionFeature.State.canStart`.
+            Button {
+                store.send(.startTapped)
+            } label: {
+                Label("Record Another Hike", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(!store.canStart)
+            .padding(.top, 8)
         }
         .padding(24)
     }

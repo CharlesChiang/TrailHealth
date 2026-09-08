@@ -216,15 +216,19 @@ struct SessionFeatureTests {
             let estimate = $0.currentSession?.estimatedActiveCalories ?? 0
             $0.currentSession?.activeCalories = estimate
         }
+        // **Completion comes first, and the order is the point.** HealthKit used to be
+        // awaited before `sessionCompleted`, which held the hike hostage to a call that
+        // can hang rather than throw — on a watch whose workout session failed to start,
+        // `finishWorkout()` never returns and the screen stays on "saving" for ever.
+        await store.receive(\.sessionCompleted) {
+            $0.status = .completed
+            $0.currentSession = nil
+        }
+        // The export result still arrives, as an advisory about a hike already saved.
         await store.receive(\.exportFailed) {
             $0.errorMessage = "Your hike is saved on this device, but it couldn't be added "
                 + "to the Health app: " + HealthKitError.noActiveWorkout.localizedDescription
             $0.errorIsAdvisory = true
-        }
-        // The hike still completes — HealthKit is not allowed to block it.
-        await store.receive(\.sessionCompleted) {
-            $0.status = .completed
-            $0.currentSession = nil
         }
     }
 
@@ -352,4 +356,21 @@ extension StorageClient {
         tileCacheBytes: { 0 },
         clearTileCache: {}
     )
+    /// A finished hike must not end the app's ability to record.
+    ///
+    /// `sessionCompleted` leaves the status at `.completed`, and `canStart` used to
+    /// require `.idle` — so one hike per launch, with no error and nothing on screen to
+    /// explain it. On the phone the tab switch to History hid it; on the watch, where the
+    /// same reducer runs with no tabs, it was the first thing that happened.
+    @Test("A second hike can be started after the first one finishes")
+    func canRecordAgainAfterCompleting() async {
+        let store = await TestStore(
+            initialState: SessionFeature.State(
+                status: .completed, locationAuthStatus: .authorized)
+        ) {
+            SessionFeature()
+        }
+        #expect(store.state.canStart)
+    }
+
 }

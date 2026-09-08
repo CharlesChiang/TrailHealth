@@ -41,6 +41,9 @@ struct AppView: View {
                 .tabItem { Label("History", systemImage: "chart.line.uptrend.xyaxis") }
                 .tag(AppFeature.State.Tab.history)
         }
+        // Starts listening for hikes from the watch. On the root view rather than in a
+        // tab, because a hike can arrive whichever tab happens to be open.
+        .task { await store.send(.task).finish() }
     }
 }
 

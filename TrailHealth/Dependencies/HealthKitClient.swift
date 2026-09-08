@@ -16,6 +16,47 @@ struct HealthKitClient: Sendable {
 // MARK: - DependencyKey
 
 extension HealthKitClient: DependencyKey {
+
+    #if os(watchOS)
+    /// On the watch a hike is an `HKWorkoutSession`, not a set of queries.
+    ///
+    /// The difference is not stylistic. A workout session is what keeps the app running
+    /// with the wrist down, what puts the hike on the workout screen, and what makes the
+    /// watch sample heart rate at workout frequency instead of its idle every-few-minutes
+    /// cadence. Polling with anchored queries the way the phone does would return the
+    /// sparse background data and quietly record a worse hike.
+    ///
+    /// So heart rate and energy arrive through `HKLiveWorkoutBuilder`'s delegate and are
+    /// bridged into the same `AsyncStream`s the phone's implementation exposes. The
+    /// interface is identical on both platforms, which is what lets `SessionFeature` be
+    /// one state machine rather than two.
+    static let liveValue: HealthKitClient = {
+        let store = HKHealthStore()
+        let workout = WatchWorkoutBox(store: store)
+
+        return HealthKitClient(
+            requestAuthorization: {
+                guard HKHealthStore.isHealthDataAvailable() else {
+                    throw HealthKitError.unavailable
+                }
+                let share: Set<HKSampleType> = [
+                    HKWorkoutType.workoutType(),
+                    HKSeriesType.workoutRoute(),
+                ]
+                let read: Set<HKObjectType> = [
+                    HKQuantityType(.heartRate),
+                    HKQuantityType(.activeEnergyBurned),
+                    HKQuantityType(.distanceWalkingRunning),
+                ]
+                try await store.requestAuthorization(toShare: share, read: read)
+            },
+            startHeartRateStream: { workout.heartRates() },
+            startActiveEnergyStream: { workout.activeEnergies() },
+            beginWorkout: { startDate in try await workout.begin(at: startDate) },
+            endWorkout: { session in try await workout.end(with: session) }
+        )
+    }()
+    #else
     static let liveValue: HealthKitClient = {
         let store = HKHealthStore()
         let builder = WorkoutBuilderBox()
@@ -121,6 +162,8 @@ extension HealthKitClient: DependencyKey {
 
     /// Simulator-friendly values: a heart rate that drifts realistically and
     /// energy that accrues at roughly a hiking pace.
+    #endif
+
     static let previewValue = HealthKitClient(
         requestAuthorization: {},
         startHeartRateStream: {
@@ -173,9 +216,12 @@ extension DependencyValues {
 enum HealthKitError: LocalizedError {
     case unavailable
     case noActiveWorkout
+    /// `finishWorkout()` did not return in time — see `SessionFeature.stopTapped`.
+    case exportTimedOut
 
     var errorDescription: String? {
         switch self {
+        case .exportTimedOut:  return "The Health app didn't respond in time."
         case .unavailable:     return "HealthKit is not available on this device."
         case .noActiveWorkout: return "No workout was in progress to save."
         }
